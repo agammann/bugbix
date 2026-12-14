@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2
+
+- Run `bugbix toy` in a new directory to try a bundled pricing regression and inspect the evidence without a project of your own.
+
 ## 1.0.1
 
 - Keep working-tree Git diff refreshes in a private index copy.
