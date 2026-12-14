@@ -35,6 +35,26 @@ Pip builds the source package using its declared setuptools backend; obtaining b
 
 ## Quick start
 
+### Try a synthetic regression
+
+With Git and a wheel built from this revision, run the following from any writable directory. Choose a new folder for each run.
+
+```sh
+bugbix toy bugbix-toy
+```
+
+Look for `toy` in `bugbix --help`. The published 1.0.1 wheel predates this command. If you have the source checkout, you can also run the demo without installing it:
+
+```sh
+python scripts/toy.py bugbix-toy
+```
+
+The demo creates a local Git repository in `bugbix-toy/repo` and commits a fictional pricing bug there. Applying a 20 discount after 10% tax on 100 gives 90. The uncommitted fix applies the discount first, giving 88. A new unittest expects 88 on both snapshots.
+
+Expect `regression_observed` and exit code 0. Open `bugbix-toy/evidence/report.md` to compare the baseline failure with the current pass. No remote repository is needed.
+
+### Check your project
+
 After making a fix and adding a regression test, run:
 
 ```sh

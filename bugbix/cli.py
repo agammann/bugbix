@@ -1,5 +1,7 @@
 import argparse
 import json
+import os
+from pathlib import Path
 import subprocess
 import sys
 
@@ -11,6 +13,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="Does your regression test catch the old bug?")
     parser.add_argument("--version", action="version", version=f"Bugbix {__version__}")
     commands = parser.add_subparsers(dest="command", required=True)
+    toy = commands.add_parser("toy", help="Run a bundled pricing regression in a new directory")
+    toy.add_argument("directory", type=Path, help="New folder for the local Git repo and evidence")
     run = commands.add_parser("check", help="Compare selected tests on old and current code")
     run.add_argument("--repo", default=".")
     run.add_argument("--base", required=True, help="Git revision before the fix")
@@ -24,6 +28,18 @@ def main(argv=None):
     run.add_argument("--repeat", type=int, default=2)
     args = parser.parse_args(argv)
     try:
+        if args.command == "toy":
+            from .toy import fixture
+
+            if any(key in os.environ for key in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR")):
+                parser.error("Run the toy outside a custom Git environment")
+            root = args.directory.absolute()
+            if root.exists():
+                parser.error("Choose a new directory to preserve previous runs")
+            root.mkdir(parents=True)
+            repo = fixture(root / "repo")
+            return main(["check", "--repo", str(repo), "--base", "HEAD", "--test",
+                         "test_pricing.py", "--out", str(root / "evidence")])
         report = check(args.repo, args.base, args.head, args.test, args.out,
                        args.python, args.timeout, args.repeat, args.runner)
     except (ValueError, OSError, subprocess.SubprocessError) as exc:

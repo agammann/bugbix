@@ -56,6 +56,16 @@ def exercise(directory, artifact, version):
     for source in (ROOT / "bugbix").glob("*.py"):
         if (package / source.name).read_bytes() != source.read_bytes():
             raise ValueError("Installed runtime bytes differ: " + source.name)
+    if "toy" not in call([cli, "--help"], directory).stdout:
+        raise ValueError("Installed help omits the toy command")
+    toy = directory / "toy"
+    result = call([cli, "toy", toy], directory)
+    if json.loads(result.stdout)["verdict"] != "regression_observed" or not (toy / "evidence/report.md").is_file():
+        raise ValueError("Installed toy regression failed")
+    original = fingerprint(toy)
+    call([cli, "toy", toy], directory, 2)
+    if fingerprint(toy) != original:
+        raise ValueError("Toy rerun changed previous evidence")
     repo = directory / "repo"
     fixture(repo)
     cases = []
