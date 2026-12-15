@@ -155,7 +155,12 @@ class ProductTests(unittest.TestCase):
                             "--out", str(self.root / "cli-evidence")], cwd=package,
                            capture_output=True, text=True, timeout=30)
         self.assertEqual(p.returncode, 0, p.stderr + p.stdout)
-        self.assertEqual(json.loads(p.stdout)["verdict"], "regression_observed")
+        result = json.loads(p.stdout)
+        self.assertEqual(result["verdict"], "regression_observed")
+        self.assertEqual(result["report"], str(self.root / "cli-evidence"))
+        markdown = Path(result["report"]) / "report.md"
+        self.assertTrue(markdown.is_file())
+        self.assertEqual(p.stderr, f"Markdown report: {markdown}\n")
 
     def test_repetition_disagreement_is_unstable(self):
         report = self.run_check()

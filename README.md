@@ -53,6 +53,8 @@ The demo creates a local Git repository in `bugbix-toy/repo` and commits a ficti
 
 Expect `regression_observed` and exit code 0. Open `bugbix-toy/evidence/report.md` to compare the baseline failure with the current pass. No remote repository is needed.
 
+In this checkout, completed `toy` and `check` runs print the Markdown report path to stderr. Redirect stdout to save just the JSON. Its `report` field identifies the evidence directory.
+
 ### Check your project
 
 After making a fix and adding a regression test, run:

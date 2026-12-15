@@ -50,4 +50,5 @@ def main(argv=None):
                       "blockers": report["blockers"][:10],
                       "blocker_count": len(report["blockers"]),
                       "report": str(args.out)}, indent=2))
+    print(f"Markdown report: {Path(args.out) / 'report.md'}", file=sys.stderr)
     return 0 if report["verdict"] == "regression_observed" else 1
