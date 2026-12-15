@@ -152,15 +152,15 @@ class ProductTests(unittest.TestCase):
         package = Path(__file__).resolve().parents[1]
         p = subprocess.run([sys.executable, "-m", "bugbix", "check", "--repo", str(self.repo),
                             "--base", "HEAD", "--test", "test_pricing.py", "--repeat", "1",
-                            "--out", str(self.root / "cli-evidence")], cwd=package,
+                            "--out", str(self.root / "cli evidence")], cwd=package,
                            capture_output=True, text=True, timeout=30)
         self.assertEqual(p.returncode, 0, p.stderr + p.stdout)
         result = json.loads(p.stdout)
         self.assertEqual(result["verdict"], "regression_observed")
-        self.assertEqual(result["report"], str(self.root / "cli-evidence"))
+        self.assertEqual(result["report"], str(self.root / "cli evidence"))
         markdown = Path(result["report"]) / "report.md"
         self.assertTrue(markdown.is_file())
-        self.assertEqual(p.stderr, f"Markdown report: {markdown}\n")
+        self.assertEqual(p.stderr, f"Markdown report: {markdown}\n{markdown.resolve().as_uri()}\n")
 
     def test_repetition_disagreement_is_unstable(self):
         report = self.run_check()
