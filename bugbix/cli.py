@@ -38,6 +38,7 @@ def main(argv=None):
                 parser.error("Choose a new directory to preserve previous runs")
             root.mkdir(parents=True)
             repo = fixture(root / "repo")
+            print("Pricing test expects 88. The buggy calculation gives 90.", file=sys.stderr)
             return main(["check", "--repo", str(repo), "--base", "HEAD", "--test",
                          "test_pricing.py", "--out", str(root / "evidence")])
         report = check(args.repo, args.base, args.head, args.test, args.out,

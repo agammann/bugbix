@@ -62,6 +62,8 @@ def exercise(directory, artifact, version):
     result = call([cli, "toy", toy], directory)
     if json.loads(result.stdout)["verdict"] != "regression_observed" or not (toy / "evidence/report.md").is_file():
         raise ValueError("Installed toy regression failed")
+    if "expects 88" not in result.stderr or "gives 90" not in result.stderr:
+        raise ValueError("Toy output omits the pricing comparison")
     original = fingerprint(toy)
     call([cli, "toy", toy], directory, 2)
     if fingerprint(toy) != original:
