@@ -92,6 +92,20 @@ class ProductTests(unittest.TestCase):
                             for item in report["blockers"]))
         markdown = (self.root / "evidence/report.md").read_text(encoding="utf-8")
         self.assertIn("a_module_that_does_not_exist", markdown)
+        self.assertNotIn("test helper", report["reason"])
+
+    def test_new_helper_missing_only_on_baseline(self):
+        (self.repo / "test_helpers.py").write_text("EXPECTED = 88", encoding="utf-8")
+        self.change_test("from test_helpers import EXPECTED\n" + TEST.replace(", 88)", ", EXPECTED)"))
+        report = self.run_check()
+        self.assertEqual(report["verdict"], "inconclusive")
+        self.assertEqual(report["regression_tests"], [])
+        self.assertNotIn("test_helpers.py", report["snapshots"]["base_with_current_tests"])
+        self.assertEqual(report["runs"]["head"][0]["exit_code"], 0)
+        self.assertIn("Only selected test files", report["reason"])
+        markdown = (self.root / "evidence/report.md").read_text(encoding="utf-8")
+        self.assertIn("test_helpers", markdown)
+        self.assertIn("move its test-only setup", markdown)
 
     def test_skips_are_inconclusive(self):
         self.change_test(TEST.replace("    def test_", "    @unittest.skip('not exercised')\n    def test_"))

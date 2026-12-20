@@ -143,6 +143,10 @@ Git branch, index, and working files are not changed by Bugbix's snapshot
 operations. The working-tree diff refreshes a private index copy.
 Only selected test files are transplanted: shared fixtures or helpers
 must already work on the baseline. A missing helper produces `inconclusive`.
+If an import fails only on the baseline, check the module named in the blocker.
+Move new test-only setup into the selected test file or reuse an existing
+baseline helper. Keep the pre-fix production code intact and rerun with a new
+`--out` directory.
 
 ## Scope and limits
 

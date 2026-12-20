@@ -328,6 +328,15 @@ def check(repo, base, head, tests, output, python=sys.executable, timeout=30.0, 
         blockers = [{"run": "all", "issue": "no_non_test_changes"}]
     else:
         blockers = blockers_for(runs) if verdict == "inconclusive" else []
+    if blockers and all(states(run) is not None for run in runs["head"]):
+        import_errors = ("ModuleNotFoundError", "ImportError")
+        if any(item["run"].startswith("base-") and
+               (item.get("error_type") in import_errors or
+                item.get("detail", "").partition(":")[0] in import_errors)
+               for item in blockers):
+            reason += (" An import failed on the baseline. Only selected test files are copied. "
+                       "If a new test helper is missing, move its test-only setup into the "
+                       "selected test file or use a helper already available on the baseline.")
     report = {"schema_version": 2, "product": "Bugbix", "version": __version__,
               "verdict": verdict, "reason": reason, "regression_tests": transitions,
               "blockers": blockers, "changed_files": changed_files,
