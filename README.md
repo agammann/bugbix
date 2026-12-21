@@ -4,6 +4,8 @@
 
 The [sample pricing test](bugbix/toy.py#L5-L13) expects **88**. Before the fix it gets **90** twice. After the fix it passes twice. Bugbix reports `regression_observed`.
 
+**[Test the pricing fix](https://project-demos.alx21.chatgpt.site/bugbix/)** · [Demo source](https://github.com/agammann/bugbix/blob/main/docs/try-it.html)
+
 [![Verify Bugbix](https://github.com/agammann/bugbix/actions/workflows/verify.yml/badge.svg)](https://github.com/agammann/bugbix/actions/workflows/verify.yml)
 
 Bugbix gives coding agents and reviewers a local check for that question.

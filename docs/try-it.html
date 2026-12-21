@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pricing regression · Bugbix</title>
+<style>
+* { box-sizing:border-box }
+:root { --ink:#1b1930; --purple:#5934c7; --rule:#dad8e6; --mono:ui-monospace,Consolas,"Liberation Mono",monospace }
+body { background:#f6f5fa; color:var(--ink); margin:0; font:16px/1.5 system-ui,sans-serif }
+header,main,footer { width:min(1080px,92%); margin:auto }
+header,footer,.line,.brand,.test { display:flex; align-items:center; justify-content:space-between; gap:12px }
+header { padding:22px 0; border-bottom:1px solid var(--rule) }
+.brand { font-weight:800; letter-spacing:-1px; font-size:24px; gap:9px }
+a,button { color:var(--purple); font:600 15px system-ui,sans-serif; text-underline-offset:4px }
+header a { color:var(--ink) }
+button { border:1px solid #beb9d5; border-radius:8px; background:white; cursor:pointer; padding:10px 17px }
+button:hover,label:hover span { background:#eeebff }
+:focus-visible,input:focus-visible + span { outline:3px solid #1470cf; outline-offset:3px }
+h1 { font-size:clamp(28px,4.4vw,52px); letter-spacing:-.055em; margin:0; line-height:1.1 }
+.intro { margin:48px 0 26px }
+p { margin:9px 0 0 }
+.intro p,footer { color:#55536b }
+.work { display:grid; grid-template-columns:32% 1fr; border:1px solid var(--rule); background:white; border-radius:18px; box-shadow:0 12px 35px #24145109 }
+form { padding:32px; display:grid; gap:24px; align-content:center }
+fieldset { border:0; margin:0; padding:0; display:flex; min-width:0; gap:0; border-radius:10px }
+legend { font-weight:650; padding:0 0 7px; font-size:15px }
+label { position:relative; cursor:pointer; flex:1; padding:4px; background:#f0eff6 }
+label:first-of-type { border-radius:10px 0 0 10px }
+label:last-of-type { border-radius:0 10px 10px 0 }
+input { position:absolute; opacity:0; width:1px; height:1px }
+label span { display:block; border-radius:7px; padding:10px 0; text-align:center; font-size:15px; font-weight:600 }
+input:checked + span { background:var(--purple); color:white; box-shadow:0 2px 4px #1c12502b }
+article { min-width:0; background:#211f35; border-radius:0 17px 17px 0; padding:28px 34px; color:white }
+.test,code,.number,.status { font:16px var(--mono) }
+.test { color:#ded9ff; padding-bottom:19px; border-bottom:1px solid #4e4967 }
+.test strong { color:white }
+#runs { display:grid; grid-template-columns:1fr 1fr; margin:22px 0; text-align:center }
+section + section { border-left:1px solid #524d6a }
+h2 { font-size:18px; margin:0 }
+.math { color:#d0cce5; font-size:15px; margin:3px 0 0 }
+.pair { display:flex; padding:0 6%; gap:4% }
+.run { flex:1; color:#81ebc1 }
+.fail { color:#ff9f90 }
+.error { color:#ffce85 }
+.plot { position:relative; height:116px }
+.plot:before { content:""; position:absolute; bottom:15px; left:0; right:0; border-top:1px dashed #9894b4 }
+.point { position:absolute; bottom:8px; left:0; width:100% }
+.fail .point { bottom:42px }
+.point:after { content:""; display:block; height:10px; width:10px; margin:6px auto 0; border-radius:50%; background:currentColor; border:3px solid #211f35; box-shadow:0 0 0 1px currentColor }
+.error .point:after { visibility:hidden }
+.error .plot:before { display:none }
+.number { font-size:36px; letter-spacing:-2px; font-weight:bold }
+.status { font-size:15px; font-weight:bold }
+.status span { color:#d0cce5; font-weight:400 }
+.result { padding:21px 0 4px; border-top:1px solid #4e4967 }
+#verdict { color:#81ebc1; font:bold clamp(19px,2.3vw,29px) var(--mono); letter-spacing:-.04em; overflow-wrap:anywhere }
+#verdict.other { color:#ffce85 }
+#exit { font:14px var(--mono); white-space:nowrap; background:#3b3854; padding:5px 9px; border-radius:6px }
+#why { color:#eceaf8; min-height:3em }
+footer { margin-top:22px; font-size:14px; padding-bottom:26px; flex-wrap:wrap }
+footer a { font-size:14px }
+@media(max-width:900px) {
+  form { padding:20px; gap:18px }
+  article { padding:24px 18px }
+  .work { grid-template-columns:35% 1fr }
+  .status { font-size:14px }
+}
+@media(max-width:730px) {
+  header { padding:12px 0 }
+  .intro { margin:23px 0 17px }
+  .intro p { line-height:1.4 }
+  .work { display:flex; flex-direction:column }
+  form { grid-template-columns:1fr 1fr; gap:10px 12px; padding:14px }
+  legend { padding-bottom:4px; font-size:14px }
+  label { padding:3px }
+  label span { font-size:14px; padding:8px 0 }
+  fieldset { gap:0 }
+  article { padding:16px 14px; border-radius:0 0 17px 17px }
+  .test { font-size:14px; padding-bottom:13px }
+  #runs { margin:14px -6px 18px }
+  h2 { font-size:16px }
+  .math { font-size:14px }
+  .plot { height:102px }
+  .number { font-size:29px }
+  .pair { padding:0 3% }
+  .status span { display:block }
+  .result { padding-top:14px }
+  #exit { padding:4px 6px }
+  footer { margin-top:15px }
+}
+@media(max-width:370px) {
+  form { padding:10px; gap:7px }
+  label span { letter-spacing:-.5px }
+  label { padding-inline:1px }
+  .line,.test { flex-wrap:wrap; gap:6px }
+  .intro .line { flex-wrap:nowrap }
+  button { padding:9px }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="33" height="34" viewBox="0 0 34 34" aria-hidden="true" fill="none">
+      <rect x="6" y="4" width="22" height="26" rx="9" fill="#5934c7"/>
+      <path d="M10 16l5 5 9-10" stroke="white" stroke-width="3"/>
+      <path d="M9 11L3 7m6 10H1m8 6-6 4M25 11l6-4m-6 10h8m-8 6 6 4M14 6l-3-5m9 5 3-5" stroke="#5934c7" stroke-width="3"/>
+    </svg>Bugbix
+  </div>
+  <a href="https://github.com/agammann/bugbix">GitHub</a>
+</header>
+<main>
+  <div class="intro">
+    <div class="line"><h1>Pricing regression</h1><button id="reset">Reset</button></div>
+    <p>Does the test catch the bug? Compare two runs per version with the same assertion.</p>
+  </div>
+  <div class="work">
+    <form autocomplete="off">
+      <fieldset>
+        <legend>Baseline</legend>
+        <label><input type="radio" name="base" value="old" checked><span>Faulty</span></label>
+        <label><input type="radio" name="base" value="fix"><span>Patched</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>Current code</legend>
+        <label><input type="radio" name="head" value="old"><span>Faulty</span></label>
+        <label><input type="radio" name="head" value="fix" checked><span>Patched</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>Test case</legend>
+        <label><input type="radio" name="test" value="full" checked><span>Discount</span></label>
+        <label><input type="radio" name="test" value="weak"><span>Too weak</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>Baseline helper</legend>
+        <label><input type="radio" name="helper" value="ready" checked><span>Ready</span></label>
+        <label><input type="radio" name="helper" value="missing"><span>Missing</span></label>
+      </fieldset>
+    </form>
+    <article aria-label="Test comparison" aria-live="polite" aria-atomic="true">
+      <div class="test"><code id="call"></code><strong id="target"></strong></div>
+      <div id="runs"></div>
+      <div class="result">
+        <div class="line"><strong id="verdict"></strong><span id="exit"></span></div>
+        <p id="why"></p>
+      </div>
+    </article>
+  </div>
+</main>
+<footer>
+  <span>Local simulation of the fictional pricing test. No Git or Python runs.</span>
+  <a href="https://github.com/agammann/bugbix/blob/7a8f2309e8d5a27e1ee62bd637b3c1951ae5fc32/bugbix/toy.py#L5-L13">Pricing fixture</a>
+  <a href="https://github.com/agammann/bugbix/blob/7a8f2309e8d5a27e1ee62bd637b3c1951ae5fc32/tests/test_product.py#L66-L106">Test cases</a>
+</footer>
+<script>
+const form = document.querySelector("form");
+const byId = id => document.getElementById(id);
+
+function element(tag, text, style = "") {
+  const node = document.createElement(tag);
+  node.className = style;
+  node.textContent = text;
+  return node;
+}
+
+// toy.py uses integer floor division after applying the tax factor.
+function run(version, missing, discount, tax, expected) {
+  if (missing) return {value:"–", status:"Error"};
+  const value = version === "old"
+    ? Math.floor(100 * (100 + tax) / 100) - discount
+    : Math.floor((100 - discount) * (100 + tax) / 100);
+  return {value, status:value === expected ? "Pass" : "Fail"};
+}
+
+// core.classify for one matching test with deterministic repeats.
+function classify(base, head) {
+  if ([...base, ...head].some(r => r.status === "Error")) return "inconclusive";
+  if (head[0].status === "Fail") return "fix_fails";
+  if (base[0].status === "Pass") return "not_demonstrated";
+  return "regression_observed";
+}
+
+function render() {
+  const {base, head, test, helper} = Object.fromEntries(new FormData(form));
+  const weak = test === "weak";
+  const [discount, tax, expected] = weak ? [0, 0, 100] : [20, 10, 88];
+  byId("call").textContent = "total(100, " + discount + ", " + tax + ")";
+  byId("target").textContent = "Expected " + expected;
+  byId("runs").replaceChildren();
+
+  function side(title, version, missing) {
+    const group = document.createElement("section");
+    const order = version === "old" ? "Tax first" : "Discount first";
+    const pair = element("div", "", "pair");
+    group.append(element("h2", title), element("p", missing ? "Import failed" : order, "math"), pair);
+    byId("runs").append(group);
+    return [1, 2].map(index => {
+      const result = run(version, missing, discount, tax, expected);
+      const cell = element("div", "", "run " + result.status.toLowerCase());
+      const plot = element("div", "", "plot");
+      const point = element("div", "", "point");
+      point.append(element("div", result.value, "number"));
+      plot.append(point);
+      const status = element("div", result.status, "status");
+      status.prepend(element("span", "Run " + index + " "));
+      cell.append(plot, status);
+      pair.append(cell);
+      return result;
+    });
+  }
+
+  const before = side("Baseline", base, helper === "missing");
+  const after = side("Current", head, false);
+  const verdict = classify(before, after);
+  const observed = verdict === "regression_observed";
+  byId("verdict").textContent = verdict;
+  byId("verdict").classList.toggle("other", !observed);
+  byId("exit").textContent = observed ? "Exit 0" : "Exit 1";
+  byId("why").textContent = {
+    regression_observed:"At 10% tax, discounting 100 by 20 first cuts the tax from 10 to 8. Only the patched code returns 88.",
+    not_demonstrated:weak
+      ? "Zero discount and zero tax make both formulas return 100. This test passes even on faulty code."
+      : "The baseline already applies the discount first. All four runs pass, so the test shows no change.",
+    fix_fails:"Current code taxes 100 before subtracting 20. Both current runs still return 90 instead of 88.",
+    inconclusive:"ModuleNotFoundError stops both baseline runs. Only current code has test_helpers. Neither baseline run reaches the assertion."
+  }[verdict];
+}
+
+form.addEventListener("change", render);
+byId("reset").onclick = () => { form.reset(); render(); };
+form.reset();
+render();
+</script>
+</body>
+</html>
