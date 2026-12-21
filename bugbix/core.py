@@ -104,7 +104,10 @@ def working_diff(repo, args):
     with tempfile.TemporaryDirectory(prefix="bugbix-index-") as folder:
         private_index = Path(folder) / "index"
         if index.exists():
+            # Git uses the index mtime to recheck same-size edits made during indexing.
+            original = index.stat()
             shutil.copyfile(index, private_index)
+            os.utime(private_index, ns=(original.st_atime_ns, original.st_mtime_ns))
         env = os.environ.copy()
         env["GIT_INDEX_FILE"] = str(private_index)
         return git(repo, "-c", "core.splitIndex=false", *args, raw=True, env=env)

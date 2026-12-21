@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.4
+
+- Preserve the Git index timestamp on the private copy so rapid, same-size edits appear in the changed-file list and can demonstrate a regression.
+
 ## 1.0.3
 
 - Treat a module skipped during pytest collection as a blocker. Even when another test catches the fix, the verdict is `inconclusive`.

@@ -54,6 +54,30 @@ class ProductTests(unittest.TestCase):
         self.assertEqual(content, (self.repo / "pricing.py").read_bytes())
         self.assertTrue((self.root / "evidence/report.md").is_file())
 
+    def test_same_size_edit_at_index_timestamp_is_detected(self):
+        # Force Git to rely on its racy-index check even on fast filesystems.
+        git(self.repo, "config", "core.trustctime", "false")
+        pricing = self.repo / "pricing.py"
+        pricing.write_text("def total(price, discount, tax): return 89\n", encoding="utf-8")
+        stamp = 1_700_000_000_123_456_700
+        os.utime(pricing, ns=(stamp, stamp))
+        git(self.repo, "add", "pricing.py")
+        git(self.repo, "-c", "user.name=Bugbix test", "-c", "user.email=test@example.invalid",
+            "commit", "--quiet", "-m", "Same-size fixture")
+        index = self.repo / ".git" / "index"
+        stamp = pricing.stat().st_mtime_ns
+        os.utime(index, ns=(stamp, stamp))
+        before = index.read_bytes()
+        pricing.write_bytes(pricing.read_bytes().replace(b"89", b"88"))
+        os.utime(pricing, ns=(stamp, stamp))
+
+        report = self.run_check()
+
+        self.assertIn("pricing.py", report["changed_files"])
+        self.assertEqual(report["verdict"], "regression_observed")
+        self.assertEqual(index.read_bytes(), before)
+        self.assertEqual(index.stat().st_mtime_ns, stamp)
+
     def test_stat_only_change_preserves_index_and_detects_real_fix(self):
         unchanged = self.repo / "unchanged.py"
         unchanged.write_text('LABEL = "Sparrow Library"\n', encoding="utf-8")
