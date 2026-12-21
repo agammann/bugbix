@@ -28,6 +28,20 @@ class ProductTests(unittest.TestCase):
     def change_test(self, content):
         (self.repo / "test_pricing.py").write_text(content, encoding="utf-8")
 
+    def test_pytest_collection_skip_blocks_regression(self):
+        try:
+            import pytest  # noqa: F401
+        except ImportError:
+            self.skipTest("pytest is not installed in this test environment")
+        (self.repo / "test_optional.py").write_text(
+            'import pytest\npytest.skip("optional", allow_module_level=True)\n',
+            encoding="utf-8")
+        report = check(self.repo, "HEAD", "working", ["test_pricing.py", "test_optional.py"],
+                       self.root / "evidence", repeat=1, runner="pytest")
+        self.assertEqual(report["verdict"], "inconclusive")
+        self.assertTrue(any(b.get("status") == "skip" and b["test"] == "test_optional.py"
+                            for b in report["blockers"]))
+
     def test_real_regression_and_repository_preserved(self):
         before = git(self.repo, "status", "--porcelain=v1", raw=True)
         content = (self.repo / "pricing.py").read_bytes()

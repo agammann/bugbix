@@ -61,13 +61,12 @@ def committed(repo, ref):
         entries.append((name, blob, mode))
     if len(entries) > 5000:
         raise ValueError("Snapshot exceeds 5,000 files.")
-    sizes = git(repo, "cat-file", "--batch-check=%(objectsize)", raw=True,
-                data="".join(blob + "\n" for _, blob, _ in entries).encode())
+    blob_ids = "".join(blob + "\n" for _, blob, _ in entries).encode()
+    sizes = git(repo, "cat-file", "--batch-check=%(objectsize)", raw=True, data=blob_ids)
     sizes = [int(n) for n in sizes.splitlines()]
     if any(n > MAX_FILE for n in sizes) or sum(sizes) > MAX_TOTAL:
         raise ValueError("Git snapshot exceeds file or total size limit.")
-    content = git(repo, "cat-file", "--batch", raw=True,
-                  data="".join(blob + "\n" for _, blob, _ in entries).encode())
+    content = git(repo, "cat-file", "--batch", raw=True, data=blob_ids)
     files, offset = {}, 0
     for (name, blob, mode), size in zip(entries, sizes):
         offset = content.index(b"\n", offset) + 1

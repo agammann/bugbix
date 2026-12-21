@@ -27,6 +27,8 @@ class Recorder:
     def pytest_collectreport(self, report):
         if report.failed:
             self.collection_errors.append(report.nodeid)
+        elif report.skipped:
+            self.record(report.nodeid, "skip")
 
     def record_report(self, report, call):
         # Inspect the final report after pytest has applied xfail and other hooks,
