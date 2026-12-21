@@ -13,26 +13,25 @@ It runs the same selected Python tests against a Git baseline and your current
 code, including uncommitted edits and new, non-ignored files. It records individual
 test outcomes, source hashes, snapshots, and raw logs.
 
-Version 1.0.2 supports selected Python tests against a known pre-fix Git
-commit, with a documented [v1 CLI and report contract](docs/stability.md). It has no runtime package dependencies, account, or model API. It has
-been tested locally on Windows with Python 3.12; see [VERIFICATION.md](VERIFICATION.md)
-for the exact results and current limits.
+Version 1.0.3 supports selected Python tests against a known pre-fix Git
+commit, with a documented [v1 CLI and report contract](docs/stability.md). It has no runtime package dependencies, account, or model API. See
+[VERIFICATION.md](VERIFICATION.md) for earlier Windows results and test limits.
 
 ## Install
 
-Requires Python 3.11+ and Git. Download the wheel and `SHA256SUMS` from the [v1.0.2 release](https://github.com/agammann/bugbix/releases/tag/v1.0.2). Check the wheel's SHA256 before installing it. On PowerShell, use `Get-FileHash <wheel> -Algorithm SHA256`; on Linux, use `sha256sum -c SHA256SUMS` after downloading both artifacts listed in the manifest.
+Requires Python 3.11+ and Git. Download the wheel and `SHA256SUMS` from the [v1.0.3 release](https://github.com/agammann/bugbix/releases/tag/v1.0.3). Check the wheel's SHA256 before installing it. On PowerShell, use `Get-FileHash <wheel> -Algorithm SHA256`; on Linux, use `sha256sum -c SHA256SUMS` after downloading both artifacts listed in the manifest.
 
 ```sh
-python -m pip install /path/to/bugbix-1.0.2-py3-none-any.whl
+python -m pip install /path/to/bugbix-1.0.3-py3-none-any.whl
 bugbix --version
 ```
 
-Expect `Bugbix 1.0.2`. The wheel is prebuilt and has no runtime package dependencies. Bugbix is not published to PyPI.
+Expect `Bugbix 1.0.3`. The wheel is prebuilt and has no runtime package dependencies. Bugbix is not published to PyPI.
 
-For a source installation, download `bugbix-1.0.2.tar.gz` from the same release, verify its checksum, and run:
+For a source installation, download `bugbix-1.0.3.tar.gz` from the same release, verify its checksum, and run:
 
 ```sh
-python -m pip install /path/to/bugbix-1.0.2.tar.gz
+python -m pip install /path/to/bugbix-1.0.3.tar.gz
 ```
 
 Pip builds the source package using its declared setuptools backend; obtaining build dependencies may need network access. The resulting runtime remains dependency-free. Keep wheels/source archives from one version together and check the installed CLI version after upgrading. Source and distributions are [MIT licensed](LICENSE), copyright 2026 agammann.
@@ -41,7 +40,7 @@ Pip builds the source package using its declared setuptools backend; obtaining b
 
 ### Try a synthetic regression
 
-With Git and Bugbix 1.0.2 installed, run the following from any writable directory. Choose a new folder for each run.
+With Git and Bugbix 1.0.3 installed, run the following from any writable directory. Choose a new folder for each run.
 
 ```sh
 bugbix toy bugbix-toy
@@ -57,7 +56,7 @@ The demo creates a local Git repository in `bugbix-toy/repo` and commits a ficti
 
 Expect `regression_observed` and exit code 0. Open `bugbix-toy/evidence/report.md` to compare the baseline failure with the current pass. No remote repository is needed.
 
-In this checkout, completed `toy` and `check` runs print the Markdown report path to stderr. Redirect stdout to save just the JSON. Its `report` field identifies the evidence directory.
+Completed `toy` and `check` runs print the Markdown report path to stderr. Redirect stdout to save just the JSON. Its `report` field identifies the evidence directory.
 
 ### Check your project
 

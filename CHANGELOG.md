@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.3
+
+- Treat a module skipped during pytest collection as a blocker. Even when another test catches the fix, the verdict is `inconclusive`.
+- Show the Markdown report path on stderr and explain how to resolve missing baseline imports.
+
 ## 1.0.2
 
 - Run `bugbix toy` in a new directory to try a bundled pricing regression and inspect the evidence without a project of your own.
