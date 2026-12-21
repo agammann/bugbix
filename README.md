@@ -2,6 +2,8 @@
 
 **Does the regression test catch the bug before your fix?**
 
+The [sample pricing test](bugbix/toy.py#L5-L13) expects **88**. Before the fix it gets **90** twice. After the fix it passes twice. Bugbix reports `regression_observed`.
+
 [![Verify Bugbix](https://github.com/agammann/bugbix/actions/workflows/verify.yml/badge.svg)](https://github.com/agammann/bugbix/actions/workflows/verify.yml)
 
 Bugbix gives coding agents and reviewers a local check for that question.
