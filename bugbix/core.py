@@ -279,6 +279,9 @@ def likely_test_file(name):
 
 def check(repo, base, head, tests, output, python=sys.executable, timeout=30.0, repeat=2,
           runner="unittest"):
+    # Runs change cwd. Keep bare commands on PATH and preserve venv symlinks.
+    if os.path.dirname(python):
+        python = os.path.abspath(python)
     repo = Path(repo).resolve()
     output = Path(output).resolve()
     root = Path(git(repo, "rev-parse", "--show-toplevel")).resolve()

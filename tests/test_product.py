@@ -1,3 +1,4 @@
+from contextlib import chdir
 import json
 import os
 from pathlib import Path
@@ -41,6 +42,11 @@ class ProductTests(unittest.TestCase):
         self.assertEqual(report["verdict"], "inconclusive")
         self.assertTrue(any(b.get("status") == "skip" and b["test"] == "test_optional.py"
                             for b in report["blockers"]))
+
+    def test_relative_python_uses_callers_directory(self):
+        with chdir(Path(sys.executable).parent):
+            report = self.run_check(python=os.path.join(".", Path(sys.executable).name))
+        self.assertEqual(report["verdict"], "regression_observed")
 
     def test_real_regression_and_repository_preserved(self):
         before = git(self.repo, "status", "--porcelain=v1", raw=True)
