@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.5
+
+- Resolve relative `--python` paths from the caller's directory before changing test directories. Keep virtual environment symlinks intact and look up bare commands on `PATH`.
+
 ## 1.0.4
 
 - Preserve the Git index timestamp on the private copy so rapid, same-size edits appear in the changed-file list and can demonstrate a regression.
