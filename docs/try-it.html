@@ -112,11 +112,12 @@ footer a { font-size:14px }
 </header>
 <main>
   <div class="intro">
-    <div class="line"><h1>Pricing regression</h1><button id="reset">Reset</button></div>
+    <div class="line"><h1 id="demo-title">Pricing regression</h1><button id="reset">Reset</button></div>
     <p>Does the test catch the bug? Compare two runs per version with the same assertion.</p>
   </div>
   <div class="work">
     <form autocomplete="off">
+      <fieldset><legend>Example bug</legend><label><input type="radio" name="example" value="pricing" checked><span>Pricing</span></label><label><input type="radio" name="example" value="boundary"><span>Boundary</span></label></fieldset>
       <fieldset>
         <legend>Baseline</legend>
         <label><input type="radio" name="base" value="old" checked><span>Faulty</span></label>
@@ -129,7 +130,7 @@ footer a { font-size:14px }
       </fieldset>
       <fieldset>
         <legend>Test case</legend>
-        <label><input type="radio" name="test" value="full" checked><span>Discount</span></label>
+        <label><input type="radio" name="test" value="full" checked><span id="test-full">Discount</span></label>
         <label><input type="radio" name="test" value="weak"><span>Too weak</span></label>
       </fieldset>
       <fieldset>
@@ -182,21 +183,32 @@ function classify(base, head) {
 }
 
 function render() {
-  const {base, head, test, helper} = Object.fromEntries(new FormData(form));
+  const {base, head, test, helper, example} = Object.fromEntries(new FormData(form));
   const weak = test === "weak";
+  const boundary = example === "boundary";
+  byId("demo-title").textContent = boundary ? "Shipping threshold regression" : "Pricing regression";
+  byId("test-full").textContent = boundary ? "Exactly $50" : "Discount";
   const [discount, tax, expected] = weak ? [0, 0, 100] : [20, 10, 88];
-  byId("call").textContent = "total(100, " + discount + ", " + tax + ")";
-  byId("target").textContent = "Expected " + expected;
+  const subtotal = weak ? 60 : 50;
+  const expectedBoundary = 0;
+  function trial(version, missing) {
+    if (!boundary) return run(version, missing, discount, tax, expected);
+    if (missing) return {value:"–",status:"Error"};
+    const value = (version === "old" ? subtotal > 50 : subtotal >= 50) ? 0 : 5;
+    return {value,status:value === expectedBoundary ? "Pass" : "Fail"};
+  }
+  byId("call").textContent = boundary ? "shipping("+subtotal+")" : "total(100, " + discount + ", " + tax + ")";
+  byId("target").textContent = "Expected " + (boundary ? expectedBoundary : expected);
   byId("runs").replaceChildren();
 
   function side(title, version, missing) {
     const group = document.createElement("section");
-    const order = version === "old" ? "Tax first" : "Discount first";
+    const order = boundary ? (version === "old" ? "Free above $50" : "Free at or above $50") : (version === "old" ? "Tax first" : "Discount first");
     const pair = element("div", "", "pair");
     group.append(element("h2", title), element("p", missing ? "Import failed" : order, "math"), pair);
     byId("runs").append(group);
     return [1, 2].map(index => {
-      const result = run(version, missing, discount, tax, expected);
+      const result = trial(version, missing);
       const cell = element("div", "", "run " + result.status.toLowerCase());
       const plot = element("div", "", "plot");
       const point = element("div", "", "point");
@@ -217,14 +229,19 @@ function render() {
   byId("verdict").textContent = verdict;
   byId("verdict").classList.toggle("other", !observed);
   byId("exit").textContent = observed ? "Exit 0" : "Exit 1";
-  byId("why").textContent = {
+  byId("why").textContent = (boundary ? {
+    regression_observed:"At exactly $50, the old comparison charges $5; the patched inclusive comparison returns $0.",
+    not_demonstrated:weak ? "At $60 both versions return $0. This test misses the boundary bug." : "The baseline is already patched.",
+    fix_fails:"The current code still charges $5 at exactly $50.",
+    inconclusive:"The baseline helper is missing, so no assertion result is available."
+  } : {
     regression_observed:"At 10% tax, discounting 100 by 20 first cuts the tax from 10 to 8. Only the patched code returns 88.",
     not_demonstrated:weak
       ? "Zero discount and zero tax make both formulas return 100. This test passes even on faulty code."
       : "The baseline already applies the discount first. All four runs pass, so the test shows no change.",
     fix_fails:"Current code taxes 100 before subtracting 20. Both current runs still return 90 instead of 88.",
     inconclusive:"ModuleNotFoundError stops both baseline runs. Only current code has test_helpers. Neither baseline run reaches the assertion."
-  }[verdict];
+  })[verdict];
 }
 
 form.addEventListener("change", render);
