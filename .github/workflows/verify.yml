@@ -42,6 +42,21 @@ jobs:
           path: artifacts/
           if-no-files-found: error
           overwrite: true
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+      - name: Test standalone demo in Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/bugbix-browser-tools" --no-save --no-package-lock --ignore-scripts playwright@1.62.1
+          "$RUNNER_TEMP/bugbix-browser-tools/node_modules/.bin/playwright" install --with-deps chromium --only-shell
+          BUGBIX_PLAYWRIGHT_DIR="$RUNNER_TEMP/bugbix-browser-tools/node_modules/playwright" node tests/browser-demo.cjs
   artifact-transfer:
     needs: test
     runs-on: ubuntu-latest
@@ -114,7 +129,7 @@ jobs:
         if: always() && steps.missing.outcome != 'failure'
         run: exit 1
   publish:
-    needs: [test, artifact-transfer, artifact-missing-guard]
+    needs: [test, browser, artifact-transfer, artifact-missing-guard]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10

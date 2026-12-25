@@ -150,13 +150,17 @@ footer a { font-size:14px }
   </div>
 </main>
 <footer>
-  <span>Local simulation of the fictional pricing test. No Git or Python runs.</span>
-  <a href="https://github.com/agammann/bugbix/blob/7a8f2309e8d5a27e1ee62bd637b3c1951ae5fc32/bugbix/toy.py#L5-L13">Pricing fixture</a>
-  <a href="https://github.com/agammann/bugbix/blob/7a8f2309e8d5a27e1ee62bd637b3c1951ae5fc32/tests/test_product.py#L66-L106">Test cases</a>
+  <span id="example-footer">Local simulation of the fictional pricing test. No Git or Python runs.</span>
+  <a id="fixture-link" href="https://github.com/agammann/bugbix/blob/7a8f2309e8d5a27e1ee62bd637b3c1951ae5fc32/bugbix/toy.py#L5-L13">Pricing fixture</a>
+  <a id="cases-link" href="https://github.com/agammann/bugbix/blob/7a8f2309e8d5a27e1ee62bd637b3c1951ae5fc32/tests/test_product.py#L66-L106">Test cases</a>
 </footer>
 <script>
 const form = document.querySelector("form");
 const byId = id => document.getElementById(id);
+const pricingLinks = [byId("fixture-link").href, byId("cases-link").href];
+// The shipping-threshold example is implemented in the standalone simulation,
+// not in the Python pricing fixture. Link to the pinned implementation.
+const boundarySource = "https://github.com/agammann/bugbix/blob/1fcf177208d2f198358c14c042c5c3e6be71ea63/docs/try-it.html";
 
 function element(tag, text, style = "") {
   const node = document.createElement(tag);
@@ -186,6 +190,11 @@ function render() {
   const {base, head, test, helper, example} = Object.fromEntries(new FormData(form));
   const weak = test === "weak";
   const boundary = example === "boundary";
+  byId("example-footer").textContent = "Local simulation of the fictional " + (boundary ? "shipping threshold" : "pricing") + " test. No Git or Python runs.";
+  byId("fixture-link").textContent = boundary ? "Boundary simulation source" : "Pricing fixture";
+  byId("fixture-link").href = boundary ? boundarySource + "#L191-L199" : pricingLinks[0];
+  byId("cases-link").textContent = boundary ? "Boundary result explanations" : "Test cases";
+  byId("cases-link").href = boundary ? boundarySource + "#L232-L237" : pricingLinks[1];
   byId("demo-title").textContent = boundary ? "Shipping threshold regression" : "Pricing regression";
   byId("test-full").textContent = boundary ? "Exactly $50" : "Discount";
   const [discount, tax, expected] = weak ? [0, 0, 100] : [20, 10, 88];
