@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.6
+
+- Try a shipping threshold regression and open context links for the selected demonstration.
+
 ## 1.0.5
 
 - Resolve relative `--python` paths from the caller's directory before changing test directories. Keep virtual environment symlinks intact and look up bare commands on `PATH`.
